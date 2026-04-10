@@ -1,5 +1,9 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
-name = "mcp-server"
+name = "graphiti-mcp-server"
 version = "1.0.2"
 description = "Graphiti MCP Server"
 readme = "README.md"
@@ -11,7 +15,17 @@ dependencies = [
     "pydantic-settings>=2.0.0",
     "pyyaml>=6.0",
     "typing-extensions>=4.0.0",
+    "google-genai>=1.62.0",
 ]
+
+[project.scripts]
+graphiti-mcp = "graphiti_mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/config", "src/models", "src/services", "src/utils"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/graphiti_mcp_server.py" = "graphiti_mcp_server.py"
 
 [project.optional-dependencies]
 azure = [
