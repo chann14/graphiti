@@ -209,6 +209,20 @@ class GraphitiService:
             # Store entity types for later use
             self.entity_types = custom_types
 
+            # Initialize cross-encoder/reranker based on LLM provider
+            cross_encoder = None
+            llm_provider = self.config.llm.provider.lower()
+            if llm_provider == 'gemini':
+                from graphiti_core.cross_encoder.gemini_reranker_client import GeminiRerankerClient
+                from graphiti_core.llm_client import LLMConfig as CoreLLMConfig
+
+                gemini_config = self.config.llm.providers.gemini
+                reranker_llm_config = CoreLLMConfig(
+                    api_key=gemini_config.api_key if gemini_config else None,
+                    model=self.config.llm.model,
+                )
+                cross_encoder = GeminiRerankerClient(config=reranker_llm_config)
+
             # Initialize Graphiti client with appropriate driver
             try:
                 if self.config.database.provider.lower() == 'falkordb':
@@ -226,6 +240,7 @@ class GraphitiService:
                         graph_driver=falkor_driver,
                         llm_client=llm_client,
                         embedder=embedder_client,
+                        cross_encoder=cross_encoder,
                         max_coroutines=self.semaphore_limit,
                     )
                 else:
@@ -236,6 +251,7 @@ class GraphitiService:
                         password=db_config['password'],
                         llm_client=llm_client,
                         embedder=embedder_client,
+                        cross_encoder=cross_encoder,
                         max_coroutines=self.semaphore_limit,
                     )
             except Exception as db_error:
